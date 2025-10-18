@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interest-yield-pro
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: interest-yield-pro
+  template:
+    metadata:
+      labels:
+        app: interest-yield-pro
+    spec:
+      containers:
+        - name: web
+          image: your-registry/interest-yield-pro:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: interest-yield-secrets
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: interest-yield-pro
+spec:
+  selector:
+    app: interest-yield-pro
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: ClusterIP

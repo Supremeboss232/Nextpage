@@ -1,0 +1,1 @@
+This repository includes references to secrets; ensure .env is configured outside of source control.
